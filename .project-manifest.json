@@ -1,0 +1,362 @@
+{
+  "name": "solo-0176-loop-strata",
+  "project_shape": "library",
+  "modules": [
+    {
+      "id": "cloud",
+      "responsibility": "cloud",
+      "path": "loopstrata/cloud.py"
+    },
+    {
+      "id": "distance",
+      "responsibility": "distance",
+      "path": "loopstrata/distance.py"
+    },
+    {
+      "id": "simplex",
+      "responsibility": "Simplex",
+      "path": "loopstrata/simplex.py"
+    },
+    {
+      "id": "faces",
+      "responsibility": "faces",
+      "path": "loopstrata/faces.py"
+    },
+    {
+      "id": "filtration",
+      "responsibility": "filtration",
+      "path": "loopstrata/filtration.py"
+    },
+    {
+      "id": "radius_graph",
+      "responsibility": "radius_graph",
+      "path": "loopstrata/radius_graph.py"
+    },
+    {
+      "id": "cliques",
+      "responsibility": "triangles",
+      "path": "loopstrata/cliques.py"
+    },
+    {
+      "id": "rips",
+      "responsibility": "rips",
+      "path": "loopstrata/rips.py"
+    },
+    {
+      "id": "lower_star",
+      "responsibility": "lower_star",
+      "path": "loopstrata/lower_star.py"
+    },
+    {
+      "id": "bitindices",
+      "responsibility": "indices",
+      "path": "loopstrata/bitindices.py"
+    },
+    {
+      "id": "boundary",
+      "responsibility": "Boundary、boundary",
+      "path": "loopstrata/boundary.py"
+    },
+    {
+      "id": "chains",
+      "responsibility": "chain_boundary",
+      "path": "loopstrata/chains.py"
+    },
+    {
+      "id": "pivot",
+      "responsibility": "highest",
+      "path": "loopstrata/pivot.py"
+    },
+    {
+      "id": "reduce_columns",
+      "responsibility": "Reduction、reduce_columns",
+      "path": "loopstrata/reduce_columns.py"
+    },
+    {
+      "id": "interval",
+      "responsibility": "Interval",
+      "path": "loopstrata/interval.py"
+    },
+    {
+      "id": "barcode",
+      "responsibility": "barcode",
+      "path": "loopstrata/barcode.py"
+    },
+    {
+      "id": "persistence",
+      "responsibility": "Persistence、persistence",
+      "path": "loopstrata/persistence.py"
+    },
+    {
+      "id": "betti",
+      "responsibility": "betti",
+      "path": "loopstrata/betti.py"
+    },
+    {
+      "id": "curve",
+      "responsibility": "betti_curve",
+      "path": "loopstrata/curve.py"
+    },
+    {
+      "id": "unionfind",
+      "responsibility": "Components",
+      "path": "loopstrata/unionfind.py"
+    },
+    {
+      "id": "connectivity",
+      "responsibility": "components_at",
+      "path": "loopstrata/connectivity.py"
+    },
+    {
+      "id": "euler",
+      "responsibility": "euler_at",
+      "path": "loopstrata/euler.py"
+    },
+    {
+      "id": "binary_rank",
+      "responsibility": "binary_rank",
+      "path": "loopstrata/binary_rank.py"
+    },
+    {
+      "id": "audit",
+      "responsibility": "audit_at",
+      "path": "loopstrata/audit.py"
+    },
+    {
+      "id": "representative",
+      "responsibility": "check_representative",
+      "path": "loopstrata/representative.py"
+    },
+    {
+      "id": "matching",
+      "responsibility": "perfect_matching",
+      "path": "loopstrata/matching.py"
+    },
+    {
+      "id": "diagram",
+      "responsibility": "by_dimension",
+      "path": "loopstrata/diagram.py"
+    },
+    {
+      "id": "diagram_cost",
+      "responsibility": "point_cost、diagonal_cost",
+      "path": "loopstrata/diagram_cost.py"
+    },
+    {
+      "id": "bottleneck",
+      "responsibility": "bottleneck",
+      "path": "loopstrata/bottleneck.py"
+    },
+    {
+      "id": "window",
+      "responsibility": "restrict_cells、long_intervals",
+      "path": "loopstrata/window.py"
+    },
+    {
+      "id": "landmark",
+      "responsibility": "landmarks",
+      "path": "loopstrata/landmark.py"
+    },
+    {
+      "id": "stability",
+      "responsibility": "landmark_study",
+      "path": "loopstrata/stability.py"
+    }
+  ],
+  "workflows": [
+    {
+      "id": "circle",
+      "name": "方环的诊断与封填",
+      "entry": "examples.workflows.demo_circle",
+      "module_ids": [
+        "rips",
+        "cliques",
+        "boundary",
+        "reduce_columns",
+        "barcode"
+      ],
+      "steps": [
+        "运行确定性场景并核对方环的诊断与封填",
+        "验证非法或受限输入。预算不足拒绝展开"
+      ],
+      "success": "H1 在边长出现并在对角线长度消失",
+      "failure": "预算不足拒绝展开",
+      "verification": "python3 -m examples.workflows circle"
+    },
+    {
+      "id": "censored",
+      "name": "截断半径下的持存类",
+      "entry": "examples.workflows.demo_censored",
+      "module_ids": [
+        "rips",
+        "persistence",
+        "interval",
+        "window"
+      ],
+      "steps": [
+        "运行确定性场景并核对截断半径下的持存类",
+        "验证非法或受限输入。非法半径被拒绝"
+      ],
+      "success": "截止半径内环存在且尚无死亡见证",
+      "failure": "非法半径被拒绝",
+      "verification": "python3 -m examples.workflows censored"
+    },
+    {
+      "id": "lower",
+      "name": "顶点信号下星滤过",
+      "entry": "examples.workflows.demo_lower",
+      "module_ids": [
+        "lower_star",
+        "faces",
+        "filtration",
+        "persistence"
+      ],
+      "steps": [
+        "运行确定性场景并核对顶点信号下星滤过",
+        "验证非法或受限输入。重复下星顶点被拒绝"
+      ],
+      "success": "三角形随最高顶点入场并抑制零长环",
+      "failure": "重复下星顶点被拒绝",
+      "verification": "python3 -m examples.workflows lower"
+    },
+    {
+      "id": "curve",
+      "name": "乱序尺度查询",
+      "entry": "examples.workflows.demo_curve",
+      "module_ids": [
+        "persistence",
+        "curve",
+        "betti",
+        "interval"
+      ],
+      "steps": [
+        "运行确定性场景并核对乱序尺度查询",
+        "验证非法或受限输入。无穷查询尺度被拒绝"
+      ],
+      "success": "同刻生灭和重复查询使用半开区间",
+      "failure": "无穷查询尺度被拒绝",
+      "verification": "python3 -m examples.workflows curve"
+    },
+    {
+      "id": "rank",
+      "name": "矩阵秩与欧拉量交叉复算",
+      "entry": "examples.workflows.demo_rank",
+      "module_ids": [
+        "audit",
+        "binary_rank",
+        "connectivity",
+        "boundary",
+        "betti"
+      ],
+      "steps": [
+        "运行确定性场景并核对矩阵秩与欧拉量交叉复算",
+        "验证非法或受限输入。负运算预算被拒绝"
+      ],
+      "success": "多个尺度上三种不变量一致",
+      "failure": "负运算预算被拒绝",
+      "verification": "python3 -m examples.workflows rank"
+    },
+    {
+      "id": "support",
+      "name": "代表环在活动尺度的证据",
+      "entry": "examples.workflows.demo_support",
+      "module_ids": [
+        "representative",
+        "boundary",
+        "chains",
+        "binary_rank",
+        "interval"
+      ],
+      "steps": [
+        "运行确定性场景并核对代表环在活动尺度的证据",
+        "验证非法或受限输入。死亡后检查显式拒绝"
+      ],
+      "success": "链的边界为空且不属于三角形边界张成",
+      "failure": "死亡后检查显式拒绝",
+      "verification": "python3 -m examples.workflows support"
+    },
+    {
+      "id": "metric",
+      "name": "尺度相异的 H1 瓶颈差",
+      "entry": "examples.workflows.demo_metric",
+      "module_ids": [
+        "bottleneck",
+        "diagram_cost",
+        "matching",
+        "rips",
+        "persistence"
+      ],
+      "steps": [
+        "运行确定性场景并核对尺度相异的 H1 瓶颈差",
+        "验证非法或受限输入。截断造成永久类数不等时无有限距离"
+      ],
+      "success": "欧氏和曼哈顿环死亡不同并按对角线备选正确匹配",
+      "failure": "截断造成永久类数不等时无有限距离",
+      "verification": "python3 -m examples.workflows metric"
+    },
+    {
+      "id": "landmark",
+      "name": "地标误差与复形规模",
+      "entry": "examples.workflows.demo_landmark",
+      "module_ids": [
+        "stability",
+        "landmark",
+        "bottleneck",
+        "rips",
+        "persistence"
+      ],
+      "steps": [
+        "运行确定性场景并核对地标误差与复形规模",
+        "验证非法或受限输入。非法地标数量被拒绝"
+      ],
+      "success": "四个地标保留原方环并减少单形规模",
+      "failure": "非法地标数量被拒绝",
+      "verification": "python3 -m examples.workflows landmark"
+    },
+    {
+      "id": "ties",
+      "name": "重复坐标及并查集检查",
+      "entry": "examples.workflows.demo_ties",
+      "module_ids": [
+        "rips",
+        "connectivity",
+        "unionfind",
+        "persistence",
+        "curve"
+      ],
+      "steps": [
+        "运行确定性场景并核对重复坐标及并查集检查",
+        "验证非法或受限输入。异维坐标被拒绝"
+      ],
+      "success": "零距离重复点在零尺度合并",
+      "failure": "异维坐标被拒绝",
+      "verification": "python3 -m examples.workflows ties"
+    },
+    {
+      "id": "window",
+      "name": "截取原滤过并重做降秩",
+      "entry": "examples.workflows.demo_window",
+      "module_ids": [
+        "window",
+        "persistence",
+        "reduce_columns",
+        "barcode"
+      ],
+      "steps": [
+        "运行确定性场景并核对截取原滤过并重做降秩",
+        "验证非法或受限输入。过低规约上限被拒绝"
+      ],
+      "success": "截取结果的存活条数与同尺度 Betti 一致",
+      "failure": "过低规约上限被拒绝",
+      "verification": "python3 -m examples.workflows window"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "同距离批次",
+      "半径截断",
+      "三角形封填",
+      "代表环支持集与连通数"
+    ]
+  }
+}

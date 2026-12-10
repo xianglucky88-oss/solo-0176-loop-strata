@@ -1,0 +1,52 @@
+{
+  "project_shape": "library",
+  "language": "Python",
+  "runtime": "Python 3.11.2",
+  "source_extensions": [
+    ".py"
+  ],
+  "build_command": "python3 -m compileall -q loopstrata examples",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "circle",
+      "command": "python3 -m examples.workflows circle"
+    },
+    {
+      "workflow_id": "censored",
+      "command": "python3 -m examples.workflows censored"
+    },
+    {
+      "workflow_id": "lower",
+      "command": "python3 -m examples.workflows lower"
+    },
+    {
+      "workflow_id": "curve",
+      "command": "python3 -m examples.workflows curve"
+    },
+    {
+      "workflow_id": "rank",
+      "command": "python3 -m examples.workflows rank"
+    },
+    {
+      "workflow_id": "support",
+      "command": "python3 -m examples.workflows support"
+    },
+    {
+      "workflow_id": "metric",
+      "command": "python3 -m examples.workflows metric"
+    },
+    {
+      "workflow_id": "landmark",
+      "command": "python3 -m examples.workflows landmark"
+    },
+    {
+      "workflow_id": "ties",
+      "command": "python3 -m examples.workflows ties"
+    },
+    {
+      "workflow_id": "window",
+      "command": "python3 -m examples.workflows window"
+    }
+  ]
+}
