@@ -109,7 +109,32 @@ def demo_window():
     return {'partial_cells': partial.simplex_count, 'at_cut': betti(partial.intervals, 1)}
 
 
+def demo_filtration_stream():
+    from itertools import combinations
+    from loopstrata import PersistenceStream, persistence
+    from loopstrata.simplex import Simplex
+
+    vertices = [Simplex((v,), 0) for v in range(3)]
+    edges = [Simplex(edge, 1) for edge in combinations(range(3), 2)]
+    face = Simplex((0, 1, 2), 2)
+    stream = PersistenceStream()
+    stream.append(0, vertices)
+    open_loop = stream.append(1, reversed(edges))
+    assert open_loop.betti == (1, 1, 0)
+    sealed = stream.append(2, [face])
+    assert sealed.betti == (1, 0, 0) and stream.snapshot() == persistence([*vertices, *edges, face])
+    birth, _ = sealed.pairings[0]
+    proof = stream.death_evidence(birth)
+    assert proof.filling == (face.vertices,) and set(proof.boundary) == {edge.vertices for edge in edges}
+    stream.rollback(open_loop.checkpoint)
+    assert stream.death_evidence(birth) is None
+    with rejected():
+        stream.append(2, [Simplex((0, 1, 3), 2)])
+    assert stream.checkpoint is open_loop.checkpoint
+
+
 DEMOS = {
+    'filtration_stream': demo_filtration_stream,
     'circle': demo_circle,
     'censored': demo_censored,
     'lower': demo_lower,

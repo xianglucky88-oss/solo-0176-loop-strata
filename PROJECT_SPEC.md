@@ -48,3 +48,11 @@
 | `loopstrata/window.py` | `restrict_cells`、`long_intervals` |
 | `loopstrata/landmark.py` | `landmarks` |
 | `loopstrata/stability.py` | `landmark_study` |
+| `loopstrata/stream_basis.py` | 增量列约化状态与回滚 |
+| `loopstrata/stream.py` | 尺度事务、快照和死亡填充查询 |
+
+### 可回滚的增量持久同调
+
+`PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
+
+可运行工作流 `python3 -m examples.workflows filtration_stream`。拒绝非法批次，回滚后旧分支证据失效。

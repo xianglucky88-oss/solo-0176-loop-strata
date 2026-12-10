@@ -11,3 +11,4 @@ from .representative import check_representative
 from .rips import rips
 from .stability import landmark_study
 from .window import long_intervals, restrict_cells
+from .stream import PersistenceStream

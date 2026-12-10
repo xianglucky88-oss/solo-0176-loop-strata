@@ -20,6 +20,8 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 
 通过 `import loopstrata` 使用库。公开入口为 `audit_at`、`betti`、`bottleneck`、`components_at`、`betti_curve`、`landmarks`、`lower_star`、`persistence`、`check_representative`、`rips`、`landmark_study`、`long_intervals`、`restrict_cells`。
 
+`PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
+
 | 演示 | 场景 | 正常行为 | 边界行为 |
 | --- | --- | --- | --- |
 | `circle` | 方环的诊断与封填 | H1 在边长出现并在对角线长度消失 | 预算不足拒绝展开 |
@@ -32,5 +34,6 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 | `landmark` | 地标误差与复形规模 | 四个地标保留原方环并减少单形规模 | 非法地标数量被拒绝 |
 | `ties` | 重复坐标及并查集检查 | 零距离重复点在零尺度合并 | 异维坐标被拒绝 |
 | `window` | 截取原滤过并重做降秩 | 截取结果的存活条数与同尺度 Betti 一致 | 过低规约上限被拒绝 |
+| `filtration_stream` | 可回滚的增量持久同调 | 同尺度原子提交后得到 Betti 数，并复算死亡填充边界 | 拒绝非法批次，回滚后旧分支证据失效 |
 
 运行单项时把 `all` 换为表中的演示名。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

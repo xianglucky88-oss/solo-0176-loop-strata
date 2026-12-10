@@ -161,6 +161,16 @@
       "id": "stability",
       "responsibility": "landmark_study",
       "path": "loopstrata/stability.py"
+    },
+    {
+      "id": "stream_basis",
+      "responsibility": "增量列约化状态与回滚",
+      "path": "loopstrata/stream_basis.py"
+    },
+    {
+      "id": "stream",
+      "responsibility": "尺度事务、快照和死亡填充查询",
+      "path": "loopstrata/stream.py"
     }
   ],
   "workflows": [
@@ -349,6 +359,24 @@
       "success": "截取结果的存活条数与同尺度 Betti 一致",
       "failure": "过低规约上限被拒绝",
       "verification": "python3 -m examples.workflows window"
+    },
+    {
+      "id": "filtration_stream",
+      "name": "可回滚的增量持久同调",
+      "entry": "examples.workflows.demo_filtration_stream",
+      "module_ids": [
+        "stream_basis",
+        "stream",
+        "reduce_columns",
+        "simplex"
+      ],
+      "steps": [
+        "同尺度原子提交后得到 Betti 数，并复算死亡填充边界",
+        "拒绝非法批次，回滚后旧分支证据失效"
+      ],
+      "success": "同尺度原子提交后得到 Betti 数，并复算死亡填充边界",
+      "failure": "拒绝非法批次，回滚后旧分支证据失效",
+      "verification": "python3 -m examples.workflows filtration_stream"
     }
   ],
   "complexity": {
@@ -356,7 +384,9 @@
       "同距离批次",
       "半径截断",
       "三角形封填",
-      "代表环支持集与连通数"
+      "代表环支持集与连通数",
+      "增量列约化状态与回滚",
+      "尺度事务、快照和死亡填充查询"
     ]
   }
 }
