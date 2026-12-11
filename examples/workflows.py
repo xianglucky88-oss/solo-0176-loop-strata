@@ -133,6 +133,48 @@ def demo_filtration_stream():
     assert stream.checkpoint is open_loop.checkpoint
 
 
+def demo_stratamap():
+    """Sharded fine/coarse map persistence, continuation ranks and cycle query."""
+    from loopstrata.stratamap import (
+        Coordinator, CycleQuery, SampleStatus,
+    )
+    from loopstrata.stratamap.sharding import (
+        shard_complex, shard_vertex_map, build_manifests,
+    )
+    from loopstrata.stratamap.tests import fixtures
+
+    fine, vertex_map = fixtures.two_loop_fine()
+    coarse = fixtures.two_loop_coarse()
+    sample, stations = 'stratamap-demo', ('s1', 's2', 's3')
+    coordinator = Coordinator(stations)
+    fine_shards = shard_complex(sample, 'fine', fine, stations)
+    coarse_shards = shard_complex(sample, 'coarse', coarse, stations)
+    map_shards = shard_vertex_map(sample, vertex_map, stations)
+    manifests = build_manifests(
+        sample, stations,
+        {s: fine_shards[s] + coarse_shards[s] for s in stations},
+        map_shards)
+    for station in stations:
+        coordinator.declare(manifests[station])
+        for record in fine_shards[station] + coarse_shards[station] + map_shards[station]:
+            coordinator.deliver(record)
+    coordinator.seal_sample(sample)
+    run = coordinator.run_sample(sample)
+    assert run.status is SampleStatus.READY
+    counts = coordinator.continuation(sample, 1.0, 3.0)
+    assert (counts.kernel_continued, counts.image_continued) == (1, 0)
+    query = coordinator.inspect_cycle(
+        sample, CycleQuery(sample, 2.5, fixtures.SQUARE_LOOP))
+    from loopstrata.stratamap.query import QueryOutcome
+    assert query.outcome is QueryOutcome.FILLED and query.filling_faces
+    return {
+        'kernel_bars': [(b.birth, b.death) for b in run.result.kernel_bars],
+        'image_bars': [(b.birth, b.death) for b in run.result.image_bars],
+        'continuation': (counts.kernel_continued, counts.image_continued),
+        'query': query.outcome.value,
+    }
+
+
 DEMOS = {
     'filtration_stream': demo_filtration_stream,
     'circle': demo_circle,
@@ -145,6 +187,7 @@ DEMOS = {
     'landmark': demo_landmark,
     'ties': demo_ties,
     'window': demo_window,
+    'stratamap': demo_stratamap,
 }
 
 

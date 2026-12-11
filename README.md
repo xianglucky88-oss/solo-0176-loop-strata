@@ -22,6 +22,18 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 
 `PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
 
+## 分片细/粗复形映射持续同调（`loopstrata.stratamap`）
+
+对共用尺度口径的细、粗复形及顶点对应，给出一维 Z2 同调的两部分生灭区间：细版映成零的**核类**与粗版继承自细版的**像类**；并对一早一晚两个尺度返回各自按类延续（转移秩）核算的独立类数。跨站环查询区分“尚未出现 / 映像退化为零链 / 仍代表非零类 / 已由面填掉”，填洞时返回边界恰为环映像、可逐站核对的面链。
+
+站点只持自身单形与对应关系分片；跨站只交换带全局顶点身份的局部边界、环或推理摘要，任何一端都不收齐任一分辨率的完整单形清单或边界矩阵。收件编号不编码内容，支持逐样本封口、缺件/身份冲突报告，三类校验错误只拒绝所属样本。
+
+```sh
+python3 -I -m compileall -q loopstrata examples
+python3 -I -c "import sys; sys.path.insert(0,'.'); from loopstrata.stratamap.tests import test_all, test_reducer_equivalence; test_all.main(); test_reducer_equivalence.main()"
+python3 -I -c "import sys; sys.path.insert(0,'.'); sys.argv=['w','all']; import examples.workflows as w; w.main()"
+```
+
 | 演示 | 场景 | 正常行为 | 边界行为 |
 | --- | --- | --- | --- |
 | `circle` | 方环的诊断与封填 | H1 在边长出现并在对角线长度消失 | 预算不足拒绝展开 |

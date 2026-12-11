@@ -51,6 +51,23 @@
 | `loopstrata/stream_basis.py` | 增量列约化状态与回滚 |
 | `loopstrata/stream.py` | 尺度事务、快照和死亡填充查询 |
 
+### 分片细/粗复形的一维二元同调（`loopstrata/stratamap`）
+
+| 模块 | 定义 |
+| --- | --- |
+| `stratamap/records.py` | `SimplexRecord`、`VertexMapRecord`、`Manifest`、收件状态与逐样本错误 |
+| `stratamap/gf2.py` | GF(2) 稀疏链、列规约、见证组合与边界求解 |
+| `stratamap/chains.py` | 全局单形身份、面边界、顶点塌缩与链边界 |
+| `stratamap/central.py` | 映射锥、`map_persistence`、核/像生灭区间 |
+| `stratamap/continue_count.py` | 条带跨度与转移秩双算的 `continuation_counts` |
+| `stratamap/query.py` | 跨站环核对与四种可区分结局、填洞面链 |
+| `stratamap/distributed.py` | 分片列规约，只交换单枢轴局部片段 |
+| `stratamap/sharding.py` | 调用方切片、不透明收件编号与稳定路由 |
+| `stratamap/protocol.py` | `Station`、`Coordinator`、封口、错误隔离与隐私审计 |
+| `stratamap/tests/` | 集中式/分片等价、协议状态与隐私边界测试 |
+
+映射持续同调输出两部分一维区间：细版中映成零的核类，与粗版继承自细版的像类。延续数按类的转移秩核算，不能用两个时点的维数替代。站点只持自身分片，跨站仅交换带全局身份的局部边界、环或推理摘要。
+
 ### 可回滚的增量持久同调
 
 `PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
