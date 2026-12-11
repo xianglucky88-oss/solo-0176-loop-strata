@@ -49,6 +49,10 @@
       "command": "python3 -m examples.workflows window"
     },
     {
+      "workflow_id": "topo_step",
+      "command": "python3 -m examples.workflows topo_step"
+    },
+    {
       "workflow_id": "filtration_stream",
       "command": "python3 -m examples.workflows filtration_stream"
     }
