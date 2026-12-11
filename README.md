@@ -18,9 +18,11 @@ python3 -m examples.workflows all
 docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/library/python:3.11.2-slim-bullseye python -m examples.workflows all
 ```
 
-通过 `import loopstrata` 使用库。公开入口为 `audit_at`、`betti`、`bottleneck`、`components_at`、`betti_curve`、`landmarks`、`lower_star`、`persistence`、`check_representative`、`rips`、`landmark_study`、`long_intervals`、`restrict_cells`。
+通过 `import loopstrata` 使用库。公开入口为 `audit_at`、`betti`、`bottleneck`、`components_at`、`betti_curve`、`landmarks`、`lower_star`、`persistence`、`check_representative`、`rips`、`landmark_study`、`long_intervals`、`restrict_cells`、`review_samples`、`build_request`、`collect`、`build_geometry`。
 
 `PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
+
+`review_samples` 一次复核多份坐标分散在不同工作站的样本：坐标只向获准站点可见，几何关系可分布在多个站，结果给出精确整数尺度的复形计数、零维和一维持久区间与 Betti 数。
 
 | 演示 | 场景 | 正常行为 | 边界行为 |
 | --- | --- | --- | --- |
@@ -35,5 +37,6 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work docker.m.daocloud.io/
 | `ties` | 重复坐标及并查集检查 | 零距离重复点在零尺度合并 | 异维坐标被拒绝 |
 | `window` | 截取原滤过并重做降秩 | 截取结果的存活条数与同尺度 Betti 一致 | 过低规约上限被拒绝 |
 | `filtration_stream` | 可回滚的增量持久同调 | 同尺度原子提交后得到 Betti 数，并复算死亡填充边界 | 拒绝非法批次，回滚后旧分支证据失效 |
+| `federated` | 联邦多站坐标复核 | 多份样本得到精确计数、条码与 Betti 数 | 待收、冲突、授权无效与预算不足逐样本报告 |
 
 运行单项时把 `all` 换为表中的演示名。输入约束及模块职责见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。

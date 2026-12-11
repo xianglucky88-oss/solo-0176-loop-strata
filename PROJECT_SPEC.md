@@ -50,9 +50,20 @@
 | `loopstrata/stability.py` | `landmark_study` |
 | `loopstrata/stream_basis.py` | 增量列约化状态与回滚 |
 | `loopstrata/stream.py` | 尺度事务、快照和死亡填充查询 |
+| `loopstrata/coordinates.py` | `build_request`、`collect`、`CoordinatePacket`、`AuthorizationError` |
+| `loopstrata/geometry.py` | `build_geometry`、`check_geometry_authorization`、`relation_views` |
+| `loopstrata/review.py` | `review_samples`、`review_sample`、`SampleReview` |
 
 ### 可回滚的增量持久同调
 
 `PersistenceStream` 逐尺度提交闭合的单形批次，支持读取持久图、按检查点撤回和查询死亡类的填充链。
 
 可运行工作流 `python3 -m examples.workflows filtration_stream`。拒绝非法批次，回滚后旧分支证据失效。
+
+### 联邦点云复核
+
+坐标按位置分散在不同工作站，任何坐标站都不得收齐某个样本的完整坐标。每份样本声明各点应收的位置、获准持有该位置的站点，以及每个点对和三点组合的获准几何站。`collect` 合并乱序回包：同一位置的相同值只计一次，未封口时未齐仅为待收，封口后缺失或一处不同值只拒收该样本。几何站只暴露其关系涉及的点对资格与精确尺度；某站若能查到全部点对资格，则报样本授权无效。
+
+`review_samples` 一次复核多份样本，按 `Simplex` 与 `persistence` 相同的点编号和精确整数尺度构造 Rips 复形：顶点在零尺度纳入，边为精确欧氏距离平方且不超过最大整数尺度，三边均纳入的三点组合生成取最大边尺度的三角面。结果给出各实际纳入尺度的累计点、边、三角面数，零维和一维持久区间，以及查询尺度的 Betti 数。样本单形预算为一至一万二千；单形数超限报单形预算不足，操作预算裁决与 `persistence` 对同一份单形给出的裁决一致。任一样本超限只标明所属预算且不返回复核结果，其他样本不受影响。
+
+可运行工作流 `python3 -m examples.workflows federated`。坐标站、关系授权或回包顺序的合法变更不改变复形计数、条码、Betti 数与预算裁决。

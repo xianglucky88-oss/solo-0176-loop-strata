@@ -171,6 +171,21 @@
       "id": "stream",
       "responsibility": "尺度事务、快照和死亡填充查询",
       "path": "loopstrata/stream.py"
+    },
+    {
+      "id": "coordinates",
+      "responsibility": "build_request、collect、CoordinatePacket、AuthorizationError",
+      "path": "loopstrata/coordinates.py"
+    },
+    {
+      "id": "geometry",
+      "responsibility": "build_geometry、check_geometry_authorization、relation_views",
+      "path": "loopstrata/geometry.py"
+    },
+    {
+      "id": "review",
+      "responsibility": "review_samples、review_sample、SampleReview",
+      "path": "loopstrata/review.py"
     }
   ],
   "workflows": [
@@ -377,6 +392,25 @@
       "success": "同尺度原子提交后得到 Betti 数，并复算死亡填充边界",
       "failure": "拒绝非法批次，回滚后旧分支证据失效",
       "verification": "python3 -m examples.workflows filtration_stream"
+    },
+    {
+      "id": "federated",
+      "name": "联邦多站坐标复核",
+      "entry": "examples.workflows.demo_federated",
+      "module_ids": [
+        "coordinates",
+        "geometry",
+        "review",
+        "persistence",
+        "betti"
+      ],
+      "steps": [
+        "合并乱序回包后一次复核多份样本并核对复形计数、条码与 Betti 数",
+        "验证非法或受限输入。待收、冲突、授权无效与预算不足逐样本报告"
+      ],
+      "success": "多份样本得到精确计数、条码与 Betti 数",
+      "failure": "待收、冲突、授权无效与预算不足逐样本报告",
+      "verification": "python3 -m examples.workflows federated"
     }
   ],
   "complexity": {
@@ -386,7 +420,10 @@
       "三角形封填",
       "代表环支持集与连通数",
       "增量列约化状态与回滚",
-      "尺度事务、快照和死亡填充查询"
+      "尺度事务、快照和死亡填充查询",
+      "分站坐标合并与封口",
+      "几何关系授权与邻接表隐私",
+      "逐样本预算裁决"
     ]
   }
 }

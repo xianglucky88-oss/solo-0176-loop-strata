@@ -51,6 +51,10 @@
     {
       "workflow_id": "filtration_stream",
       "command": "python3 -m examples.workflows filtration_stream"
+    },
+    {
+      "workflow_id": "federated",
+      "command": "python3 -m examples.workflows federated"
     }
   ]
 }

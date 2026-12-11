@@ -1,6 +1,9 @@
 """Deterministic demonstrations through the public APIs."""
 from contextlib import contextmanager
+
 from loopstrata import *
+from loopstrata.coordinates import CoordinatePacket
+from loopstrata.simplex import Simplex
 
 
 SQUARE = ((0, 0), (1, 0), (1, 1), (0, 1))
@@ -109,10 +112,83 @@ def demo_window():
     return {'partial_cells': partial.simplex_count, 'at_cut': betti(partial.intervals, 1)}
 
 
+def demo_federated():
+    """Review two clouds whose coordinates never meet at one site."""
+    xy = {0: (0, 0), 1: (2, 0), 2: (2, 2), 3: (0, 2)}
+    points = tuple({'id': i, 'positions': (0, 1), 'sites': {'west': (0,), 'north': (1,)}}
+                   for i in xy)
+    packets = (tuple(CoordinatePacket('west', i, 0, x) for i, (x, _) in xy.items())
+               + tuple(CoordinatePacket('north', i, 1, y) for i, (_, y) in xy.items()))
+    square = {'id': 'square', 'points': points, 'packets': packets, 'max_scale': 8,
+              'pairs': {'west': [(0, 1), (1, 2)], 'north': [(2, 3), (3, 0)]},
+              'triples': {'east': [(0, 1, 2)], 'south': [(0, 2, 3)]},
+              'levels': [0, 4, 8]}
+    ring = {'id': 'ring', 'points': points, 'packets': packets, 'max_scale': 4,
+            'pairs': {'west': [(0, 1), (1, 2)], 'north': [(2, 3), (3, 0)]},
+            'triples': {'east': [(0, 1, 2)], 'south': [(0, 2, 3)]},
+            'levels': [4]}
+    censored = {**square, 'id': 'censored', 'sealed': False, 'packets': packets[:-1]}
+    clash = {**square, 'id': 'clash',
+             'packets': packets + (CoordinatePacket('north', 1, 1, 5),)}
+    greedy = {**square, 'id': 'greedy',
+              'pairs': {'west': [(0, 1), (1, 2), (2, 3), (3, 0), (0, 2), (1, 3)]},
+              'triples': {}}
+    overrun = {**square, 'id': 'overrun', 'budget': 10}
+    hoarder = {**square, 'id': 'hoarder',
+               'points': tuple({'id': i, 'positions': (0, 1),
+                                'sites': {'west': (0, 1), 'north': (1,)}}
+                               for i in xy)}
+    starved = {**square, 'id': 'starved', 'max_operations': 0}
+
+    verdicts = review_samples((square, ring, censored, clash, greedy, overrun,
+                               hoarder, starved))
+    by = {verdict['sample']: verdict for verdict in verdicts}
+    assert by['square'].status == 'reviewed'
+    assert by['square'].counts_at == ((0, 4, 0, 0), (4, 4, 4, 0), (8, 4, 6, 4))
+    assert by['square'].bars == ((0, 0, None), (0, 0, 4), (0, 0, 4), (0, 0, 4), (1, 4, 8))
+    assert by['ring'].betti[4] == (1, 1) and by['square'].betti[8] == (1, 0)
+    assert by['censored'].status == 'pending'
+    assert by['clash'].status == 'rejected' and 'disagree' in by['clash'].reason
+    assert by['greedy'].status == 'invalid_authorization'
+    assert by['hoarder'].status == 'invalid_authorization'
+    assert by['overrun'].status == 'budget_exceeded'
+    assert by['overrun'].budget == 'simplex' and by['overrun'].counts == {}
+    assert by['starved'].status == 'budget_exceeded' and by['starved'].budget == 'operations'
+
+    # The operation-budget verdict must match the standalone persistence query
+    # on the very same confirmed simplices with exact integer scales.
+    cells = [Simplex((i,), 0) for i in range(4)]
+    for pair in ((0, 1), (1, 2), (2, 3), (0, 3), (0, 2), (1, 3)):
+        cells.append(Simplex(pair, 4))
+    for triple in ((0, 1, 2), (0, 2, 3)):
+        cells.append(Simplex(triple, 8))
+    for limit in (0, 1, 2, 3, 100):
+        verdict = review_sample({**square, 'max_operations': limit})
+        try:
+            persistence(cells, max_operations=limit)
+        except ValueError as error:
+            assert 'budget' in str(error) and verdict.status == 'budget_exceeded'
+            assert verdict.budget == 'operations'
+        else:
+            assert verdict.status == 'reviewed' and verdict.operations is not None
+
+    reordered = tuple(reversed(square['packets']))
+    swapped = {**square, 'pairs': {'north': [(2, 3), (3, 0)], 'west': [(0, 1), (1, 2)]},
+               'packets': reordered}
+    again = review_sample(swapped)
+    assert (again.counts_at, again.bars, again.betti) == (
+        by['square'].counts_at, by['square'].bars, by['square'].betti)
+
+    with rejected():
+        review_sample({**square, 'max_operations': -1})
+    return {'statuses': {name: verdict.status for name, verdict in by.items()},
+            'bars': by['square'].bars}
+
+
 def demo_filtration_stream():
-    from itertools import combinations
     from loopstrata import PersistenceStream, persistence
     from loopstrata.simplex import Simplex
+    from itertools import combinations
 
     vertices = [Simplex((v,), 0) for v in range(3)]
     edges = [Simplex(edge, 1) for edge in combinations(range(3), 2)]
@@ -135,6 +211,7 @@ def demo_filtration_stream():
 
 DEMOS = {
     'filtration_stream': demo_filtration_stream,
+    'federated': demo_federated,
     'circle': demo_circle,
     'censored': demo_censored,
     'lower': demo_lower,
